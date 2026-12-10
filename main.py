@@ -184,7 +184,8 @@ def create_student(
         gender=student.gender,
         address=student.address,
         college=student.college,
-        semester=student.semester
+        semester=student.semester,
+        user_id=current_user.id
     )
 
     db.add(new_student)
@@ -196,29 +197,6 @@ def create_student(
         "student_id": new_student.id
     }
 
-    # Create new student object
-    new_student = models.Student(
-        name=student.name,
-        age=student.age,
-        course=student.course,
-        city=student.city,
-        marks=student.marks
-    )
-
-    # Insert student into database
-    db.add(new_student)
-
-    # Save changes
-    db.commit()
-
-    # Refresh to get generated student ID
-    db.refresh(new_student)
-
-    return {
-        "message": "Student added successfully",
-        "student_id": new_student.id,
-        "name": new_student.name
-    }
 # GET API - Display all students
 @app.get("/students/")
 def get_students(
@@ -253,8 +231,9 @@ def update_student(
     current_user: models.User = Depends(get_current_user)
 ):
     existing_student = db.query(models.Student).filter(
-        models.Student.id == student_id
-    ).first()
+    models.Student.id == student_id,
+    models.Student.user_id == current_user.id
+).first()
 
     if existing_student is None:
         raise HTTPException(
@@ -279,27 +258,6 @@ def update_student(
 
     return {"message": "Student updated successfully"}
 
-    
-    # Find student by ID
-    existing_student = db.query(models.Student).filter(
-        models.Student.id == student_id
-    ).first()
-
-    # Check if student exists
-    if existing_student is None:
-        return {"message": "Student not found"}
-
-    # Update student details
-        existing_student.email = student.email
-        existing_student.address = student.address
-        existing_student.college = student.college
-        existing_student.semester = student.semester
-        existing_student.enrollment_no = student.enrollment_no
-
-    # Save updated data
-    db.commit()
-
-    return {"message": "Student updated successfully"}
 # DELETE API - Delete student
 @app.delete("/students/{student_id}")
 def delete_student(
@@ -309,12 +267,16 @@ def delete_student(
 ):
     # Find student by ID
     student = db.query(models.Student).filter(
-        models.Student.id == student_id
-    ).first()
+    models.Student.id == student_id,
+    models.Student.user_id == current_user.id
+).first()
 
     # Check if student exists
     if student is None:
-        return {"message": "Student not found"}
+      raise HTTPException(
+        status_code=404,
+        detail="Student not found"
+    )
 
     # Delete student
     db.delete(student)

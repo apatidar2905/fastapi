@@ -16,8 +16,10 @@ new_columns = {
     "gender": "VARCHAR(20)",
     "address": "VARCHAR(200)",
     "college": "VARCHAR(150)",
-    "semester": "INTEGER"
+    "semester": "INTEGER",
+    "user_id": "INTEGER REFERENCES users(id)"
 }
+
 
 # Add missing columns
 with engine.begin() as connection:

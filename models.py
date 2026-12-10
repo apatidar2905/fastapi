@@ -1,5 +1,6 @@
 from sqlalchemy import Column, Integer, String, Float
 from database import Base
+from sqlalchemy import Column, Integer, String, Float, ForeignKey
 
 
 class Student(Base):
@@ -20,6 +21,7 @@ class Student(Base):
     address = Column(String(200), nullable=True)
     college = Column(String(150), nullable=True)
     semester = Column(Integer, nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 class User(Base):
     __tablename__ = "users"
